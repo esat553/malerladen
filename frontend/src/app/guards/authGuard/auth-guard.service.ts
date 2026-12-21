@@ -6,7 +6,7 @@ export const authGuard: CanActivateFn = async (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  const isAuthenticated = authService.isLoggedIn();
+  const isAuthenticated = await authService.isLoggedIn();
   if (isAuthenticated) {
     return true;
   }
@@ -18,7 +18,7 @@ export const loginGuard: CanActivateFn = async (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  const isAuthenticated = authService.isLoggedIn();
+  const isAuthenticated = await authService.isLoggedIn();
 
   if (isAuthenticated) {
     return router.createUrlTree(['/products']);

@@ -1,59 +1,74 @@
-// auth.service.ts
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Session } from '@supabase/supabase-js';
+import { BehaviorSubject, from, map, Observable } from 'rxjs';
 import { Router } from '@angular/router';
+import { supabase } from '../supabase.client';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   private router = inject(Router);
+  private currentSessionSubject = new BehaviorSubject<Session | null>(null);
+  public currentUser: Observable<Session | null> =
+    this.currentSessionSubject.asObservable();
+  private sessionReady: Promise<void>;
 
-  private currentUserSubject: BehaviorSubject<any>;
-  public currentUser: Observable<any>;
+  constructor() {
+    supabase.auth.onAuthStateChange((_event, session) => {
+      this.currentSessionSubject.next(session);
+    });
 
-  constructor(private http: HttpClient) {
-    this.currentUserSubject = new BehaviorSubject<any>(
-      JSON.parse(localStorage.getItem('currentUser') || 'null')
+    this.sessionReady = supabase.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        throw error;
+      }
+
+      if (!this.currentSessionSubject.value) {
+        this.currentSessionSubject.next(data.session);
+      }
+    });
+  }
+
+  public get currentUserValue(): Session | null {
+    return this.currentSessionSubject.value;
+  }
+
+  login(email: string, password: string): Observable<Session> {
+    return from(
+      supabase.auth.signInWithPassword({ email, password })
+    ).pipe(
+      map(({ data, error }) => {
+        if (error) {
+          throw error;
+        }
+        if (!data.session) {
+          throw new Error('Supabase login returned no session');
+        }
+
+        this.currentSessionSubject.next(data.session);
+        return data.session;
+      })
     );
-    this.currentUser = this.currentUserSubject.asObservable();
-  }
-
-  public get currentUserValue() {
-    return this.currentUserSubject.value;
-  }
-
-  login(username: string, password: string) {
-    return this.http
-      .post<any>('http://localhost:5001/login', { username, password })
-      .pipe(
-        map((user) => {
-          console.log('Login erfolgreich:', user);
-          // Login erfolgreich, wenn JWT-Token vorhanden
-          if (user && user.token) {
-            // User-Daten im localStorage speichern
-            localStorage.setItem('currentUser', JSON.stringify(user));
-            this.currentUserSubject.next(user);
-          }
-          return user;
-        })
-      );
   }
 
   async logout() {
-    // Entferne User aus localStorage
-    localStorage.removeItem('currentUser');
-    this.currentUserSubject.next(null);
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      throw error;
+    }
+
+    this.currentSessionSubject.next(null);
     await this.router.navigate(['/login']);
   }
 
-  isLoggedIn(): boolean {
+  async isLoggedIn(): Promise<boolean> {
+    await this.sessionReady;
     return !!this.currentUserValue;
   }
 
   getUserRole(): string {
-    return this.currentUserValue?.role || '';
+    const role = this.currentUserValue?.user.app_metadata['role'];
+    return typeof role === 'string' ? role : '';
   }
 }

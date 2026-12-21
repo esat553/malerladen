@@ -3,5 +3,7 @@ export interface Product {
   name: string;
   price: number;
   description: string;
-  imagePath: string;
+  imagePath: string | null;
 }
+
+export type ProductInput = Pick<Product, 'name' | 'price' | 'description'>;

@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../authService/auth-service.service';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -9,15 +10,22 @@ import { Observable } from 'rxjs';
 export class ApiService {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
-  private baseUrl = 'http://localhost:5001';
+  private baseUrl = environment.apiUrl;
 
-  private getHeaders() {
-    const token = this.authService.currentUserValue?.token;
+  private getHeaders(isFormData = false) {
+    const token = this.authService.currentUserValue?.access_token;
+    let headers = new HttpHeaders({
+      apikey: environment.supabasePublishableKey,
+    });
+    if (token) {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+    if (!isFormData) {
+      headers = headers.set('Content-Type', 'application/json');
+    }
+
     return {
-      headers: new HttpHeaders({
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      }),
+      headers,
     };
   }
 
@@ -29,7 +37,7 @@ export class ApiService {
     return this.http.post<T>(
       `${this.baseUrl}${endpoint}`,
       data,
-      this.getHeaders()
+      this.getHeaders(data instanceof FormData)
     );
   }
 
@@ -37,7 +45,7 @@ export class ApiService {
     return this.http.put<T>(
       `${this.baseUrl}${endpoint}`,
       data,
-      this.getHeaders()
+      this.getHeaders(data instanceof FormData)
     );
   }
 

@@ -13,8 +13,7 @@ import { AuthService } from '../../services/authService/auth-service.service';
 export class NavComponent {
   private authService = inject(AuthService);
 
-  logout() {
-    this.authService.logout();
-    window.location.reload();
+  async logout() {
+    await this.authService.logout();
   }
 }

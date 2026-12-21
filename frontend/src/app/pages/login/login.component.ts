@@ -27,15 +27,14 @@ import { Router } from '@angular/router';
 export class LoginComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
-  username: string = '';
+  email: string = '';
   password: string = '';
   errorMessage: string = '';
   hidePassword: boolean = true;
 
   onLogin() {
-    this.authService.login(this.username, this.password).subscribe({
-      next: (response) => {
-        console.log('Login successful', response);
+    this.authService.login(this.email, this.password).subscribe({
+      next: () => {
         this.router.navigate(['/products']);
       },
       error: (error) => {

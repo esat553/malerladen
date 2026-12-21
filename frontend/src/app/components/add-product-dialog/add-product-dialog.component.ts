@@ -12,7 +12,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Product } from '../../interfaces/Product.interface';
+import { Product, ProductInput } from '../../interfaces/Product.interface';
 import { DialogData } from '../../interfaces/DialogData.interface';
 
 @Component({
@@ -38,6 +38,7 @@ export class AddProductDialogComponent {
 
   productForm: FormGroup;
   selectedImageUrl: string | null = null;
+  selectedImageFile: File | null = null;
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: DialogData) {
     this.isEdit = data.isEdit;
@@ -48,7 +49,6 @@ export class AddProductDialogComponent {
         data.product?.price || '',
         [Validators.required, Validators.min(0)],
       ],
-      imagePath: [data.product?.imagePath || ''],
     });
 
     if (data.product?.imagePath) {
@@ -57,26 +57,35 @@ export class AddProductDialogComponent {
   }
 
   onCancel(): void {
+    if (this.selectedImageUrl?.startsWith('blob:')) {
+      URL.revokeObjectURL(this.selectedImageUrl);
+    }
     this.dialogRef.close();
   }
 
-  onImageSelected(event: any): void {
-    const file = event.target.files[0];
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
     if (file) {
+      if (this.selectedImageUrl?.startsWith('blob:')) {
+        URL.revokeObjectURL(this.selectedImageUrl);
+      }
+      this.selectedImageFile = file;
       this.selectedImageUrl = URL.createObjectURL(file);
-      this.productForm.patchValue({
-        imagePath: this.selectedImageUrl,
-      });
     }
   }
 
   onSubmit(): void {
     if (this.productForm.valid) {
-      const product = {
-        ...this.productForm.value,
-        imagePath: this.selectedImageUrl || '',
-      };
-      this.dialogRef.close({ isEdit: this.isEdit, product });
+      const product = this.productForm.getRawValue() as ProductInput;
+      this.dialogRef.close({
+        isEdit: this.isEdit,
+        product,
+        imageFile: this.selectedImageFile,
+      });
+      if (this.selectedImageUrl?.startsWith('blob:')) {
+        URL.revokeObjectURL(this.selectedImageUrl);
+      }
     }
   }
 }

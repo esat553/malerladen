@@ -7,11 +7,12 @@
     <mat-card-content>
       <form (ngSubmit)="onLogin()">
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Benutzername</mat-label>
+          <mat-label>E-Mail-Adresse</mat-label>
           <input
             matInput
-            [(ngModel)]="username"
-            name="username"
+            type="email"
+            [(ngModel)]="email"
+            name="email"
             (input)="clearErrorMessage()"
             required
           />
