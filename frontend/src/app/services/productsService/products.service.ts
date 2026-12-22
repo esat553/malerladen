@@ -8,11 +8,24 @@ import { ApiService } from '../apiService/api.service';
 export class ProductsService {
   private api = inject(ApiService);
   products = signal<Product[]>([]);
+  loading = signal(false);
+  loadError = signal<string | null>(null);
 
   fetchProducts() {
+    this.loading.set(true);
+    this.loadError.set(null);
     this.api.get<Product[]>('/products').subscribe({
-      next: (data) => this.products.set(data),
-      error: (err) => console.error('Error fetching products:', err),
+      next: (data) => {
+        this.products.set(data);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        console.error('Error fetching products:', err);
+        this.loadError.set(
+          'Produkte konnten nicht geladen werden. Bitte versuche es erneut.'
+        );
+        this.loading.set(false);
+      },
     });
   }
 

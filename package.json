@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "Ein kleines Projekt um Angular Frontend mit einer ProgreSQL Datenbank zu verknüpfen",
   "scripts": {
-    "backend": "cd backend && npm run start",
+    "supabase:start": "supabase start",
+    "backend": "supabase functions serve products",
     "frontend": "cd frontend && npx ng serve",
     "start:all": "npm run backend & npm run frontend"
   },

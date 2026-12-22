@@ -59,7 +59,7 @@ export class AuthService {
     }
 
     this.currentSessionSubject.next(null);
-    await this.router.navigate(['/login']);
+    await this.router.navigate(['/admin/login']);
   }
 
   async isLoggedIn(): Promise<boolean> {

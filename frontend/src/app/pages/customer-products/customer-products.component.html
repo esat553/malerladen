@@ -1,0 +1,83 @@
+<header class="site-header">
+  <a class="brand" routerLink="/" aria-label="Malerladen Avci Startseite">
+    <img src="assets/images/avci.png" alt="" />
+    <span>Malerladen Avci</span>
+  </a>
+  <a class="admin-link" routerLink="/admin/login">Admin Login</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Malerladen Avci</p>
+      <h1>Alles für dein nächstes Projekt.</h1>
+      <p>Entdecke unser Sortiment an Farben, Werkzeugen und Zubehör.</p>
+      <a class="hero-link" href="#sortiment">Sortiment entdecken</a>
+    </div>
+  </section>
+
+  <section class="catalog" id="sortiment">
+    <div class="catalog-heading">
+      <div>
+        <p class="eyebrow">Unser Angebot</p>
+        <h2>Produkte im Überblick</h2>
+      </div>
+      <label class="search">
+        <span>Produkt suchen</span>
+        <input
+          type="search"
+          placeholder="Name oder Beschreibung"
+          (input)="setSearchTerm($event)"
+        />
+      </label>
+    </div>
+
+    @if (loading()) {
+      <p class="status" role="status">Produkte werden geladen …</p>
+    } @else if (loadError()) {
+      <div class="status error" role="alert">
+        <p>{{ loadError() }}</p>
+        <button type="button" (click)="retryLoadingProducts()">
+          Erneut versuchen
+        </button>
+      </div>
+    } @else if (filteredProducts().length === 0) {
+      <p class="status">
+        {{
+          products().length
+            ? 'Für diese Suche wurden keine Produkte gefunden.'
+            : 'Aktuell sind keine Produkte verfügbar.'
+        }}
+      </p>
+    } @else {
+      <div class="product-grid">
+        @for (product of filteredProducts(); track product.id) {
+          <button
+            class="product-card"
+            type="button"
+            [attr.aria-label]="'Details zu ' + product.name"
+            (click)="showDetails(product)"
+          >
+            <div class="product-image">
+              <img
+                [src]="product.imagePath || 'assets/images/standardUtensils.png'"
+                alt=""
+              />
+            </div>
+            <div class="product-info">
+              <h3>{{ product.name }}</h3>
+              <p>{{ truncateDescription(product.description) }}</p>
+              <strong class="price">{{ formatPrice(product.price) }}</strong>
+              <span class="details-link">Details ansehen <span aria-hidden="true">→</span></span>
+            </div>
+          </button>
+        }
+      </div>
+    }
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span>Malerladen Avci</span>
+  <a routerLink="/admin/login">Admin-Bereich</a>
+</footer>

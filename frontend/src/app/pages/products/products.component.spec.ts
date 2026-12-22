@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 import { Product } from '../../interfaces/Product.interface';
 import { ProductsService } from '../../services/productsService/products.service';
 
@@ -15,6 +16,7 @@ describe('ProductsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ProductsComponent, NoopAnimationsModule],
       providers: [
+        provideRouter([]),
         {
           provide: ProductsService,
           useValue: {

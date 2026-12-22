@@ -35,7 +35,7 @@ export class LoginComponent {
   onLogin() {
     this.authService.login(this.email, this.password).subscribe({
       next: () => {
-        this.router.navigate(['/products']);
+        this.router.navigate(['/admin/products']);
       },
       error: (error) => {
         // TODO: Anständige Errormessage durch HTTP Codes

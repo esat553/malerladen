@@ -1,0 +1,4 @@
+project_id = "malerladen"
+
+[functions.products]
+verify_jwt = false

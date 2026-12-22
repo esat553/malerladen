@@ -1,5 +1,6 @@
 # Secrets
 .env
+supabase/functions/.env
 
 # Node
 node_modules

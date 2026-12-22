@@ -11,7 +11,7 @@ export const authGuard: CanActivateFn = async (route, state) => {
     return true;
   }
 
-  return router.createUrlTree(['/login']);
+  return router.createUrlTree(['/admin/login']);
 };
 
 export const loginGuard: CanActivateFn = async (route, state) => {
@@ -21,7 +21,7 @@ export const loginGuard: CanActivateFn = async (route, state) => {
   const isAuthenticated = await authService.isLoggedIn();
 
   if (isAuthenticated) {
-    return router.createUrlTree(['/products']);
+    return router.createUrlTree(['/admin/products']);
   }
 
   return true;

@@ -1,0 +1,13 @@
+<h2 mat-dialog-title>{{ product.name }}</h2>
+<mat-dialog-content>
+  <img
+    class="product-image"
+    [src]="product.imagePath || 'assets/images/standardUtensils.png'"
+    [alt]="product.name"
+  />
+  <p class="description">{{ product.description }}</p>
+  <p class="price">{{ formatPrice(product.price) }}</p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Schließen</button>
+</mat-dialog-actions>
