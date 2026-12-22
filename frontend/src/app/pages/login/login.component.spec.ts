@@ -23,4 +23,11 @@ describe('LoginComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('does not make the password visibility control submit the form', () => {
+    const visibilityButton: HTMLButtonElement =
+      fixture.nativeElement.querySelector('button[matSuffix]');
+
+    expect(visibilityButton.type).toBe('button');
+  });
 });
